@@ -1,0 +1,8 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="YMH219.FaceRecognition.Views.MainWindow"
+        Title="OpenCV Yüz Tanıma ve Yüz Tespiti"
+        Width="960"
+        Height="640">
+    <!-- Arayüz bileşenleri bir sonraki adımda eklenecektir. -->
+</Window>
