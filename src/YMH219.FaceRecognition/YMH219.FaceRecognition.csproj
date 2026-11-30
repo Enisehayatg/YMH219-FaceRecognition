@@ -19,15 +19,15 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.12" />
 
     <!-- OpenCvSharp4 (macOS ARM64, macOS x64 ve Windows uyumlu) -->
-    <PackageReference Include="OpenCvSharp4" Version="4.11.0.20250507" />
-    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.11.0.20250507" />
-    <PackageReference Include="OpenCvSharp4.runtime.osx.arm64" Version="4.11.0.20250507" />
-    <PackageReference Include="OpenCvSharp4.runtime.osx.x64" Version="4.11.0.20250507" />
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.osx.arm64" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.osx.x64" Version="4.13.0.20260627" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Haar Cascade model dosyalarının çıktı dizinine kopyalanması -->
-    <None Update="Assets\Cascades\*.xml">
+    <None Update="Assets/Cascades/haarcascade_frontalface_default.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

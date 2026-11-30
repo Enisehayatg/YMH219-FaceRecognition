@@ -2,7 +2,233 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="YMH219.FaceRecognition.Views.MainWindow"
         Title="OpenCV Yüz Tanıma ve Yüz Tespiti"
-        Width="960"
-        Height="640">
-    <!-- Arayüz bileşenleri bir sonraki adımda eklenecektir. -->
+        Width="1120"
+        Height="720"
+        MinWidth="860"
+        MinHeight="560"
+        Background="#0B1120">
+
+    <Window.Styles>
+        <Style Selector="Button.toolbarBtn">
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16" RowSpacing="12">
+
+        <!-- Üst Araç Çubuğu -->
+        <Border Grid.Row="0"
+                Background="#111827"
+                BorderBrush="#1F2937"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="OpenCV Yüz Tespiti ve Analiz Paneli"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="#F9FAFB" />
+                    <TextBlock Text="Haar Cascade (haarcascade_frontalface_default.xml) ile canlı kamera ve görsel işleme"
+                               FontSize="12"
+                               Foreground="#9CA3AF" />
+                </StackPanel>
+
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="StartCameraButton"
+                            Content="Kamerayı Başlat"
+                            Classes="toolbarBtn"
+                            Background="#16A34A"
+                            Margin="0,0,8,0"
+                            Click="StartCameraButton_Click" />
+
+                    <Button x:Name="StopCameraButton"
+                            Content="Kamerayı Durdur"
+                            Classes="toolbarBtn"
+                            Background="#DC2626"
+                            Margin="0,0,8,0"
+                            IsEnabled="False"
+                            Click="StopCameraButton_Click" />
+
+                    <Button x:Name="LoadImageButton"
+                            Content="Fotoğraf Yükle (.jpg/.png)"
+                            Classes="toolbarBtn"
+                            Background="#2563EB"
+                            Margin="0,0,8,0"
+                            Click="LoadImageButton_Click" />
+
+                    <Button x:Name="SaveImageButton"
+                            Content="Görüntüyü Kaydet"
+                            Classes="toolbarBtn"
+                            Background="#475569"
+                            IsEnabled="False"
+                            Click="SaveImageButton_Click" />
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- Orta Alan: Sol Görüntü Önizleme + Sağ İstatistik Paneli -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,300" ColumnSpacing="12">
+
+            <!-- Görüntü Alanı -->
+            <Border Grid.Column="0"
+                    Background="#0F172A"
+                    BorderBrush="#1E293B"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    ClipToBounds="True">
+                <Grid>
+                    <Image x:Name="PreviewImage"
+                           Stretch="Uniform"
+                           Margin="8" />
+
+                    <StackPanel x:Name="EmptyStatePanel"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="8">
+                        <TextBlock Text="Görüntü Kaynağı Seçilmedi"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="#E2E8F0"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Canlı tespit için 'Kamerayı Başlat' veya dosya analizi için 'Fotoğraf Yükle' butonunu kullanın."
+                                   FontSize="13"
+                                   Foreground="#94A3B8"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="420"
+                                   TextAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Sağ İstatistik ve Durum Paneli -->
+            <Border Grid.Column="1"
+                    Background="#111827"
+                    BorderBrush="#1F2937"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12">
+
+                    <!-- Durum Rozeti -->
+                    <StackPanel Grid.Row="0" Spacing="6">
+                        <TextBlock Text="DURUM"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="#9CA3AF" />
+                        <Border x:Name="StatusBadgeBorder"
+                                Background="#1E293B"
+                                BorderBrush="#3B82F6"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="12,6"
+                                HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Ellipse x:Name="StatusBadgeDot"
+                                         Width="9"
+                                         Height="9"
+                                         Fill="#3B82F6" />
+                                <TextBlock x:Name="StatusBadgeText"
+                                           Text="Hazır"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="#E2E8F0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Algılanan Yüz Sayısı -->
+                    <Border Grid.Row="1"
+                            Background="#1E293B"
+                            CornerRadius="10"
+                            Padding="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Algılanan Toplam Yüz"
+                                       FontSize="12"
+                                       Foreground="#94A3B8" />
+                            <TextBlock x:Name="FaceCountText"
+                                       Text="0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="#22C55E" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- İşlem Süresi ve Kaynak -->
+                    <Border Grid.Row="2"
+                            Background="#1E293B"
+                            CornerRadius="10"
+                            Padding="12">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0"
+                                           Text="İşlem Süresi"
+                                           FontSize="12"
+                                           Foreground="#94A3B8" />
+                                <TextBlock x:Name="ProcessingTimeText"
+                                           Grid.Column="1"
+                                           Text="0.0 ms"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="#F8FAFC" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0"
+                                           Text="Kaynak / Çözünürlük"
+                                           FontSize="12"
+                                           Foreground="#94A3B8" />
+                                <TextBlock x:Name="SourceInfoText"
+                                           Grid.Column="1"
+                                           Text="-"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#CBD5E1" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Grid.Row="3"
+                               Text="TESPİT EDİLEN YÜZLER"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="#9CA3AF"
+                               Margin="0,4,0,0" />
+
+                    <!-- Tespit Edilen Yüz Listesi -->
+                    <Border Grid.Row="4"
+                            Background="#0F172A"
+                            BorderBrush="#1E293B"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="8">
+                        <ListBox x:Name="FacesListBox"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Foreground="#E2E8F0"
+                                 FontSize="12" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Alt Durum Çubuğu -->
+        <Border x:Name="StatusBarBorder"
+                Grid.Row="2"
+                Background="#111827"
+                BorderBrush="#1F2937"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="14,9">
+            <TextBlock x:Name="StatusMessageText"
+                       Text="Hazır. Canlı kamerayı başlatabilir veya fotoğraf yükleyebilirsiniz."
+                       FontSize="12.5"
+                       Foreground="#CBD5E1"
+                       TextWrapping="Wrap" />
+        </Border>
+    </Grid>
 </Window>
